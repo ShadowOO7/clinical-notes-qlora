@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 158" font-family="system-ui,sans-serif" text-anchor="middle" fill="#153447">
+  <title>ACI-Bench trains a Qwen adapter. The base and tuned models share 50 test cases. Merged weights serve JSON through llama.cpp.</title>
+  <rect width="900" height="158" rx="12" fill="#f2f6f8"/>
+  <path d="M178 51h55m155 0h55m155 0h55M310 83v36h210V83" stroke="#547587" stroke-width="2" fill="none"/>
+  <path d="M234 51l-9-5v10zm210 0-9-5v10zm210 0-9-5v10z" fill="#547587"/>
+  <rect x="20" y="18" width="158" height="66" rx="8" fill="#dbe9f1"/>
+  <rect x="234" y="18" width="154" height="66" rx="8" fill="#dbe9f1"/>
+  <rect x="444" y="18" width="154" height="66" rx="8" fill="#bde9dc"/>
+  <rect x="654" y="18" width="226" height="66" rx="8" fill="#153447"/>
+  <g font-weight="650" font-size="17">
+    <text x="99" y="46">ACI-Bench</text><text x="311" y="46">Qwen2.5 1.5B</text>
+    <text x="521" y="46">Unsloth QLoRA</text><text x="767" y="46" fill="white">llama.cpp → JSON</text>
+  </g>
+  <g font-size="14">
+    <text x="99" y="68">67 training visits</text><text x="311" y="68">4-bit base</text>
+    <text x="521" y="68">Rank 16 adapter</text><text x="767" y="68" fill="#d6f6ee">Merged GGUF · Q4_K_M</text>
+    <text x="415" y="142">Compare both models on 50 held-out visits</text>
+  </g>
+</svg>
