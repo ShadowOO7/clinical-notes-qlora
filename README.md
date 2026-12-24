@@ -1,12 +1,23 @@
 # Clinical notes from dialogue
 
-Fine-tune Qwen2.5-1.5B-Instruct on simulated [ACI-Bench](https://github.com/wyim/aci-bench) visits. Each note has five JSON fields — chief complaint, history, medications, assessment and plan.
+This project turns a doctor–patient transcript into a JSON note with five fields — `chief_complaint`, `history`, `medications`, `assessment` and `plan`. It uses simulated [ACI-Bench](https://github.com/wyim/aci-bench) visits. Use fictional examples only. The model can invent medication doses.
 
 ![Training, evaluation and serving pipeline](architecture.svg)
 
-**[Open in Colab](https://colab.research.google.com/github/ShadowOO7/clinical-notes-qlora/blob/main/colab.ipynb)** · Select a free T4 and **Run all**. The notebook downloads `results.zip` with the adapter, predictions and metrics.
+The notebook fine-tunes Qwen2.5-1.5B-Instruct with Unsloth QLoRA. It trains a small adapter while keeping the 4-bit base weights frozen. It compares both models on the same 50 held-out visits, merges the adapter, then runs a sample request through llama.cpp using a Q4_K_M GGUF file.
+
+## Run on Google Colab
+
+1. [Open the notebook](https://colab.research.google.com/github/ShadowOO7/clinical-notes-qlora/blob/main/colab.ipynb) and sign in. Use a fresh hosted session. No local setup or Drive mount is needed.
+2. Choose **Runtime → Change runtime type → T4 GPU → Save**. Select **Runtime → Run all**. The first cell should show **Tesla T4**.
+3. The notebook installs dependencies and runs [run.sh](run.sh). Wait for the sample response and `Schema valid: True`. The reported 132 seconds covers training only. Evaluation and compiling llama.cpp take longer.
+4. Save `results.zip` before disconnecting. If the download doesn’t start, open **Files** in Colab, right-click `results.zip` and choose **Download**.
+
+The ZIP contains the adapter in `run/adapter/`, predictions in `base.jsonl` and `tuned.jsonl`, scores in `results.txt`, training stats in `training.json` and the example exchange in `demo.txt`. The standalone model stays in Colab. Download `/content/clinical-notes-qlora/run/notes.gguf` separately if you need it.
 
 ## Results
+
+Scores are measured before GGUF conversion. Valid JSON requires exactly five string fields.
 
 | 50 shortest test visits | Valid JSON | ROUGE-L | ROUGE-L ignoring code fences |
 |---|---:|---:|---:|
@@ -31,7 +42,7 @@ Unsloth QLoRA · 67 visits · rank 16 · LR 2e-4 · 2 epochs · 132 s · 7.67 Gi
 </details>
 
 <details>
-<summary>llama.cpp smoke test · merged Q4_K_M</summary>
+<summary>Example request and response · llama.cpp</summary>
 
 [Request](demo.py) — “What brings you in?” “A dry cough for two days.” “Please return on Friday.”
 
@@ -39,7 +50,16 @@ Unsloth QLoRA · 67 visits · rank 16 · LR 2e-4 · 2 epochs · 132 s · 7.67 Gi
 {"chief_complaint":"Dry cough for 2 days.","history":"Mr.","medications":"","assessment":"Dry cough.","plan":"Please return on Friday."}
 ```
 
-The response kept the follow-up but invented the title “Mr.”
+The response kept the follow-up but invented the title “Mr.” The demo server stops after this request. To try another fictional visit, edit the dialogue in `demo.py` using Colab’s Files panel. Run this in a new cell in the same session to reuse the GGUF without retraining.
+
+```bash
+%%bash
+cd /content/clinical-notes-qlora
+run/llama.cpp/build/bin/llama-server -m run/notes.gguf --host 127.0.0.1 --port 18081 -c 4096 >run/server.log 2>&1 &
+pid=$!
+trap 'kill "$pid"' EXIT
+curl -fsS --retry 30 --retry-connrefused --retry-delay 1 http://127.0.0.1:18081/health && python demo.py
+```
 
 </details>
 
