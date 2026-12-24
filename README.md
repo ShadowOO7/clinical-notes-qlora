@@ -6,7 +6,9 @@ This project turns a doctor–patient transcript into a JSON note with five fiel
 
 The notebook fine-tunes Qwen2.5-1.5B-Instruct with Unsloth QLoRA. It trains a small adapter while keeping the 4-bit base weights frozen. It compares both models on the same 50 held-out visits, merges the adapter, then runs a sample request through llama.cpp using a Q4_K_M GGUF file.
 
-## Run on Google Colab
+**[Download the trained LoRA adapter](https://huggingface.co/ShekharNayak/clinical-notes-qlora/tree/main)** · Requires [Qwen2.5-1.5B-Instruct (4-bit)](https://huggingface.co/unsloth/Qwen2.5-1.5B-Instruct-bnb-4bit). To get the weights, config and tokenizer together, run `hf download ShekharNayak/clinical-notes-qlora --local-dir adapter`.
+
+## Reproduce training on Google Colab
 
 1. [Open the notebook](https://colab.research.google.com/github/ShadowOO7/clinical-notes-qlora/blob/main/colab.ipynb) and sign in. Use a fresh hosted session. No local setup or Drive mount is needed.
 2. Choose **Runtime → Change runtime type → T4 GPU → Save**. Select **Runtime → Run all**. The first cell should show **Tesla T4**.
